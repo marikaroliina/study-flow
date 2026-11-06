@@ -1,32 +1,103 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-Currently, two official plugins are available:
+# Study Flow
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Opintojen suunnittelun ja tehtävien hallinnan web-sovellus opiskelijoille.**
 
-## React Compiler
+Study Flow on opiskelijoille suunnattu responsiivinen web-sovellus, jonka tavoitteena on helpottaa opintojen suunnittelua, tehtävien ja palautuspäivien hallintaa sekä oman opiskelun edistymisen seurantaa.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Sovellus kokoaa opintojaksot, tehtävät ja opiskeluun käytetyn ajan yhteen paikkaan.
 
-## Expanding the Oxlint configuration
+## Ominaisuudet
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Projektin ensimmäiseen toimivaan versioon (MVP) on suunniteltu seuraavat ominaisuudet:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Käyttäjän rekisteröityminen ja kirjautuminen
+- Opintojaksojen lisääminen, muokkaaminen ja poistaminen
+- Tehtävien hallinta, palautuspäivät ja prioriteetit
+- Tehtävien merkitseminen valmiiksi
+- Pomodoro-ajastin ja opiskelusessioiden tallentaminen
+- Opiskeluun käytetyn ajan seuranta
+- Edistymisen tarkastelu tilastojen avulla
+- Suomen- ja englanninkielinen käyttöliittymä
+- Responsiivinen ja saavutettava käyttöliittymä
+
+Mahdollisia jatkokehitysideoita ovat kalenterinäkymä, tumma ja vaalea teema sekä tekoälypohjaiset opiskelusuositukset.
+
+## Teknologiat
+
+| Osa-alue | Teknologiat |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Node.js, Express, TypeScript |
+| Tietokanta | PostgreSQL |
+| Testaus | Vitest |
+| Versionhallinta | Git, GitHub |
+| CI/CD | GitHub Actions |
+| Projektinhallinta | GitLab |
+
+## Projektin rakenne
+
+Projektin suunniteltu kansiorakenne:
+
+```text
+study-flow/
+├── frontend/       # Käyttöliittymä
+├── backend/        # Palvelin ja API
+├── database/       # Tietokanta
+├── docs/           # Dokumentaatio
+├── .github/        # GitHub Actions
+├── .gitignore
+└── README.md
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Asennus ja käynnistäminen
+
+Projektin paikalliset asennus- ja käynnistysohjeet täydennetään kehitysympäristön valmistuttua.
+
+Sovelluksen kehittämisessä käytetään Node.js:ää ja PostgreSQL-tietokantaa.
+
+## Testaus
+
+Projektissa hyödynnetään automaattista testausta Vitestillä sekä GitHub Actions -työnkulkuja.
+
+Testauksen tavoitteena on varmistaa sovelluksen toimintojen oikeellisuus sekä frontendin, backendin ja tietokannan yhteistoiminta.
+
+Lisäksi projektissa huomioidaan käytettävyys, saavutettavuus ja tietoturva.
+
+## Projektiryhmä
+
+Projekti toteutetaan kolmen opiskelijan ryhmätyönä.
+
+| Jäsen | Vastuualue projektin alussa |
+|---|---|
+| Aimo | Frontend ja käyttöliittymän toteutus |
+| Kai | Backend ja PostgreSQL-tietokanta |
+| Mari | GitHub-yhteistyö, testaus, integraatio ja dokumentointi |
+
+Kaikki ryhmän jäsenet osallistuvat myös yhteiseen suunnitteluun, testaukseen ja projektin etenemisen seurantaan. Rooleja voidaan myös vaihdella projektin aikana.
+
+## Projektin aikataulu
+
+Projektin suunniteltu kesto on kahdeksan viikkoa.
+
+| Viikko | Työvaihe |
+|---|---|
+| 1 | Projektin suunnittelu ja työnjako |
+| 2 | Kehitysympäristön perustaminen |
+| 3 | Käyttäjähallinta |
+| 4 | Opintojaksot ja tehtävät |
+| 5 | Tehtävien tilat ja dashboard |
+| 6 | Pomodoro-ajastin ja tilastot |
+| 7 | Kielivalinnat, testaus ja viimeistely |
+| 8 | Julkaisu ja dokumentointi |
+
+## Projektin tila
+
+🚧 **Kehitteillä**
+
+Projekti on alkuvaiheessa. Backendin ja PostgreSQL-tietokannan tekninen perusta on toteutettu, ja käyttöliittymän sekä muiden toimintojen kehitys etenee projektisuunnitelman mukaisesti.
+
+## Projektin tavoite
+
+Lopputuloksena on toimiva verkkosovellus, jonka avulla opiskelija voi hallita opintojaksojaan ja tehtäviään, seurata opiskeluaikaansa ja tarkastella omaa edistymistään.
