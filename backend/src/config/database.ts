@@ -3,19 +3,38 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-console.log("Database configuration:");
-console.log("Host:", process.env.DB_HOST);
-console.log("Port:", process.env.DB_PORT);
-console.log("Database:", process.env.DB_NAME);
-console.log("User:", process.env.DB_USER);
-console.log("Password loaded:", Boolean(process.env.DB_PASSWORD));
-
 const { Pool } = pg;
+
+const isTest = process.env.NODE_ENV === "test";
+
+const databaseName = isTest
+  ? process.env.TEST_DB_NAME
+  : process.env.DB_NAME;
+
+// Turvallisuustarkistukset
+if (isTest && databaseName !== "study_flow_test") {
+  throw new Error(
+    "Tests must use the study_flow_test database!"
+  );
+}
+
+if (!isTest && databaseName === "study_flow_test") {
+  throw new Error(
+    "Development backend cannot use the test database!"
+  );
+}
+
+if (!databaseName) {
+  throw new Error("Database name is missing!");
+}
+
+console.log("Database configuration:");
+console.log("Database:", databaseName);
 
 export const pool = new Pool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
-  database: process.env.DB_NAME,
+  database: databaseName,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD
 });
