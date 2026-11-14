@@ -165,3 +165,18 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Logs
+*.log

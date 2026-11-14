@@ -1,0 +1,29 @@
+### Lisää uusi opintojakso
+POST http://localhost:3000/api/courses
+Content-Type: application/json
+
+{
+  "name": "Tietokannat",
+  "description": "PostgreSQL-opintojakso"
+}
+
+
+### Hae kaikki opintojaksot
+GET http://localhost:3000/api/courses
+Accept: application/json
+
+###
+
+### PUT - Muokkaa opintojaksoa
+PUT http://localhost:3000/api/courses/3
+Content-Type: application/json
+
+{
+  "name": "Web-kehitys",
+  "description": "React, TypeScript ja PostgreSQL"
+}
+
+###
+
+### DELETE - Poista opintojakso
+DELETE http://localhost:3000/api/courses/3
