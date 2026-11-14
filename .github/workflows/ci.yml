@@ -1,4 +1,3 @@
-
 name: Study Flow CI
 
 on:
@@ -20,12 +19,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
 
-      - name: Install dependencies
+      # Backend
+      - name: Install backend dependencies
+        working-directory: backend
         run: npm ci
 
-      - name: Run tests
+      - name: Run backend tests
+        working-directory: backend
         run: npm test
 
-      - name: Build application
+      - name: Build backend
+        working-directory: backend
+        run: npm run build
+
+      # Frontend
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend
         run: npm run build
