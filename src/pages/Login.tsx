@@ -1,10 +1,13 @@
+import { Link } from "react-router-dom";
 import {useState} from 'react';
 import studyBg from '../assets/study-bg.png';
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const navigate = useNavigate();
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -19,11 +22,13 @@ export default function Login() {
         // Handle login logic here
 
         console.log({email, password});
+
+        navigate("/");
     };
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4">
-            <div className="bg-white rounded-2xl shadow-1xl overflow-hidden flex w-full max-w-5xl">
+            <div className="bg-white rounded-2xl shadow-xl overflow-hidden flex w-full max-w-5xl">
 
             {/* Left side*/}
             
@@ -106,9 +111,12 @@ export default function Login() {
                 
                 <p className="text-center mt-6 ">
                     Eikö sinulla ole tiliä?{" "}
-                    <span className="text-blue-600 cursor-pointer">
+
+                   <Link
+                    to="/register" className="text-blue-600 hover:underline">
                         Rekisteröidy
-                    </span>
+                   </Link>
+                    
                 </p>
                 </form>
             </div>
