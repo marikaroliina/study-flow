@@ -38,8 +38,6 @@ function Register() {
 
   return (
     <div className="min-h-screen bg-white flex">
-
-      {/* Vasemman puolen kuva */}
       <div className="hidden md:block md:w-1/2 relative">
         <img
           src={heroImage}
@@ -48,7 +46,6 @@ function Register() {
         />
       </div>
 
-      {/* Oikean puolen rekisteröityminen */}
       <div className="w-full md:w-1/2 min-h-screen flex items-center justify-center p-6">
         <div className="w-full max-w-md">
 
@@ -65,7 +62,6 @@ function Register() {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 Sähköposti
@@ -125,7 +121,6 @@ function Register() {
             >
               {loading ? 'Luodaan tiliä...' : 'Rekisteröidy'}
             </button>
-
           </form>
         </div>
       </div>
