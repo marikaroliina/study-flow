@@ -1,4 +1,8 @@
+import { useNavigate } from "react-router-dom";
+
 export default function Dashboard() {
+
+  const navigate = useNavigate();
 
   return (
     // Koko sivun pääsäiliö.
@@ -8,26 +12,51 @@ export default function Dashboard() {
 
       {/* Yläpalkki, jossa näytetään sovelluksen nimi */}
       <header className="bg-white shadow-sm p-6">
-
-        {/* Sovelluksen otsikko keskitettynä */}
-        <h1 className="text-4xl font-bold text-center text-slate-900">
-          Study Flow
-        </h1>
+        <div className="flex justify-center">
+          <h1 className="text-4xl font-bold text-slate-900">
+            Study Flow
+          </h1>
+        </div>
       </header>
+            
 
       {/* Sivun sisältö jaetaan kahteen osaan: navigointivalikkoon ja pääsisältöön */}
       <div className="flex">
 
         {/* Sivupalkki eli navigointivalikko */}
-        <aside className="w-64 min-h-screen bg-indigo-900 text-white p-6">
+        <aside className="w-64 min-h-screen bg-gradient-to-b from-indigo-950 to-blue-950 text-white p-6 flex flex-col">
 
           {/* Navigointilinkit eri sivuille */}
           <nav className="space-y-4">
-            <a href="#" className="block hover:text-blue-300">Dashboard</a>
+            <a href="#" className="block bg-blue-600 px-4 py-2 rounded-lg font-medium">Dashboard</a>
             <a href="#" className="block hover:text-blue-300">My Courses</a>
             <a href="#" className="block hover:text-blue-300">Tasks</a>
             <a href="#" className="block hover:text-blue-300">Statistics</a>
           </nav>
+
+          <div className="mt-auto pt-8">
+            <button
+              onClick={() => navigate("/login")}
+              className="flex items-center gap-3 text-white hover:text-blue-300 transition-colors"
+            >
+             <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                   strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"
+                />
+              </svg>
+
+              <span>Kirjaudu ulos</span>
+            </button>
+          </div>
         </aside>
 
         {/* Sivun pääsisältöalue */}
@@ -47,7 +76,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
             {/* Kurssikortti */}
-            <div className="bg-slate-100 border-l-8 border-blue-700 rounded-xl shadow-sm p-6">
+            <div className="bg-white border-l-8 border-blue-700 rounded-xl shadow-sm p-6">
 
               {/* Kortin otsikko */}
               <h2 className="text-xl font-semibold">
@@ -60,7 +89,7 @@ export default function Dashboard() {
             </div>
 
             {/* Tehtävien lukumäärää kuvaava kortti */}
-            <div className="bg-slate-100 border-l-8 border-emerald-700 rounded-xl shadow-sm p-6">
+            <div className="bg-white border-l-8 border-emerald-700 rounded-xl shadow-sm p-6">
 
               {/* Kortin otsikko */}
               <h2 className="text-xl font-semibold">
@@ -73,7 +102,7 @@ export default function Dashboard() {
             </div>
 
             {/* Opiskeluaikaa kuvaava kortti */}
-            <div className="bg-slate-100 border-l-8 border-amber-600 rounded-xl shadow-sm p-6">
+            <div className="bg-white border-l-8 border-amber-600 rounded-xl shadow-sm p-6">
 
               {/* Kortin otsikko */}
               <h2 className="text-xl font-semibold">
@@ -91,7 +120,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 mt-8">
 
               {/* Tulevien eräpäivien kortti */}
-              <div className="bg-slate-100 border-l-8 border-yellow-400 rounded-xl shadow-sm p-6 min-h-[320px]">
+              <div className="bg-white border-l-8 border-yellow-400 rounded-xl shadow-sm p-6 min-h-[320px]">
 
                 {/* Kortin otsikko */}
                 <h2 className="text-xl font-semibold mb-4">
@@ -106,7 +135,7 @@ export default function Dashboard() {
               </div>
 
               {/* Tehtäväkortti */}
-              <div className="bg-slate-100 border-l-8 border-red-600 rounded-xl shadow-sm p-6 min-h-[320px]">
+              <div className="bg-white border-l-8 border-red-600 rounded-xl shadow-sm p-6 min-h-[320px]">
 
                 {/* Kortin otsikko */}
                 <h2 className="text-xl font-semibold mb-4">
