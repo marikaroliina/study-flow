@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import studyBG from '../assets/study-bg.png'
 import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
   const { login } = useAuth()
@@ -10,6 +12,10 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const successMessage = location.state?.successMessage;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -18,6 +24,7 @@ function Login() {
 
     try {
       await login(email, password)
+      navigate("/") 
     } catch {
       setError('Kirjautuminen epäonnistui. Tarkista sähköposti ja salasana.')
     } finally {
@@ -61,6 +68,12 @@ function Login() {
         <p className="text-slate-600 mb-8">
           Kirjaudu sisään jatkaaksesi.
         </p>
+
+        {successMessage && (
+          <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">
+            {successMessage}
+          </div>
+        )}
 
         {error && (
           <p className="text-red-600 mb-4">

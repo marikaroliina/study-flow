@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import StudyBG from '../assets/study-bg.png'
 import { Link } from 'react-router-dom'
+import { useNavigate } from "react-router-dom";
 
 function Register() {
   const { register } = useAuth()
@@ -11,6 +12,7 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const navigate = useNavigate();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -40,7 +42,14 @@ function Register() {
 
     try {
       await register(email, password, 'fi')
-    } catch {
+      navigate('/login', {
+    
+       state: {
+          successMessage:
+      "Rekisteröityminen onnistui. Voit nyt kirjautua sisään.",  
+    },
+  })
+  }  catch {
       setError('Rekisteröityminen epäonnistui. Tarkista tiedot ja yritä uudelleen.')
     } finally {
       setLoading(false)
