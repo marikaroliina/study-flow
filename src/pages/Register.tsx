@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import StudyBG from '../assets/study-bg.png'
-import { Link } from 'react-router-dom'
-import { useNavigate } from "react-router-dom";
+import heroImage from '../assets/hero.png'
 
 function Register() {
   const { register } = useAuth()
@@ -12,44 +10,26 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const navigate = useNavigate();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
 
-   if (!/\S+@\S+\.\S+/.test(email)) {
-  setError('Anna kelvollinen sähköpostiosoite.')
-  return
-  }
+    if (password !== confirmPassword) {
+      setError('Salasanat eivät täsmää.')
+      return
+    }
 
-  const passwordRegex =
-    /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
-
-  if (!passwordRegex.test(password)) {
-    setError(
-    'Salasanan tulee sisältää vähintään 8 merkkiä, yhden ison kirjaimen, yhden numeron ja yhden erikoismerkin.'
-  )
-  return
-  }
-
-  if (password !== confirmPassword) {
-  setError('Salasanat eivät täsmää.')
-  return
-  }
+    if (password.length < 8) {
+      setError('Salasanan tulee olla vähintään 8 merkkiä pitkä.')
+      return
+    }
 
     setLoading(true)
 
     try {
       await register(email, password, 'fi')
-      navigate('/login', {
-    
-       state: {
-          successMessage:
-      "Rekisteröityminen onnistui. Voit nyt kirjautua sisään.",  
-    },
-  })
-  }  catch {
+    } catch {
       setError('Rekisteröityminen epäonnistui. Tarkista tiedot ja yritä uudelleen.')
     } finally {
       setLoading(false)
@@ -57,51 +37,33 @@ function Register() {
   }
 
   return (
-     <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4">
+    <div className="min-h-screen bg-white flex">
+      <div className="hidden md:block md:w-1/2 relative">
+        <img
+          src={heroImage}
+          alt="Study Flow opiskelunäkymä"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      </div>
 
-      <div className="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row w-full max-w-5xl min-h-[650px]">
+      <div className="w-full md:w-1/2 min-h-screen flex items-center justify-center p-6">
+        <div className="w-full max-w-md">
 
-        {/* Left side */}
-        <div
-          className="w-full md:w-2/5 flex flex-col justify-center p-10 text-white bg-cover bg-center min-h-[250px] md:min-h-full"
-          style={{
-            backgroundImage: `url(${StudyBG})`,
-          }}
-        >
-          <h1 className="text-5xl font-bold mb-8">
+          <h1 className="text-4xl font-bold text-indigo-900 mb-3">
             Study Flow
           </h1>
 
-          <p className="text-2xl mb-3">
-            Organize today.
-          </p>
-
-          <p className="text-2xl">
-            Achieve tomorrow.
-          </p>
-        </div>
-
-        {/* Right side */}
-        <div className="w-full md:w-3/5 p-8 md:p-10">
-
-          <h2 className="text-3xl font-bold mb-2">
-            Luo käyttäjätili
+          <h2 className="text-2xl font-semibold text-slate-800 mb-2">
+            Luo uusi käyttäjätili
           </h2>
 
-          <p className="text-slate-600 mb-8">
-            Rekisteröidy aloittaaksesi.
+          <p className="text-slate-500 mb-8">
+            Aloita opiskelumatkasi Study Flow'n avulla.
           </p>
 
-          {error && (
-            <p className="text-red-600 mb-4">
-              {error}
-            </p>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-5">
-
             <div>
-              <label className="block mb-2 font-medium">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Sähköposti
               </label>
 
@@ -110,13 +72,13 @@ function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                placeholder="esimerkki@oamk.fi"
-                className="w-full border rounded-lg p-3"
+                className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="nimi@example.com"
               />
             </div>
 
             <div>
-              <label className="block mb-2 font-medium">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Salasana
               </label>
 
@@ -126,13 +88,13 @@ function Register() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={8}
+                className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="Vähintään 8 merkkiä"
-                className="w-full border rounded-lg p-3"
               />
             </div>
 
             <div>
-              <label className="block mb-2 font-medium">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Vahvista salasana
               </label>
 
@@ -141,38 +103,27 @@ function Register() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
+                className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="Kirjoita salasana uudelleen"
-                className="w-full border rounded-lg p-3"
               />
             </div>
+
+            {error && (
+              <p className="text-red-600 text-sm">
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-indigo-900 hover:bg-indigo-800 text-white p-3 rounded-lg"
+              className="w-full bg-indigo-900 text-white rounded-lg p-3 font-semibold hover:bg-indigo-800 disabled:opacity-50"
             >
-              {loading
-                ? 'Luodaan tiliä...'
-                : 'Rekisteröidy'}
+              {loading ? 'Luodaan tiliä...' : 'Rekisteröidy'}
             </button>
-
-            <p className="text-center mt-6 text-slate-600">
-              Onko sinulla jo käyttäjätili?{" "}
-
-              <Link
-              to="/login"
-              className="text-indigo-700 font-medium hover:underline"
-              >
-              Kirjaudu sisään
-              </Link>
-              </p>
-
           </form>
-
         </div>
-
       </div>
-
     </div>
   )
 }
