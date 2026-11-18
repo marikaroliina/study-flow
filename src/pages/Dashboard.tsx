@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Dashboard() {
 
@@ -28,10 +29,10 @@ export default function Dashboard() {
 
           {/* Navigointilinkit eri sivuille */}
           <nav className="space-y-4">
-            <a href="#" className="block bg-blue-600 px-4 py-2 rounded-lg font-medium">Dashboard</a>
-            <a href="#" className="block hover:text-blue-300">My Courses</a>
-            <a href="#" className="block hover:text-blue-300">Tasks</a>
-            <a href="#" className="block hover:text-blue-300">Statistics</a>
+            <Link to="/" className="block hover:text-blue-300">Dashboard</Link>
+            <Link to="/courses" className="block hover:text-blue-300"> My Courses</Link>
+            <Link to="/tasks" className="block hover:text-blue-300"> Tasks</Link>
+            <Link to="/statistics" className="block hover:text-blue-300"> Statistics</Link>
           </nav>
 
           <div className="mt-auto pt-8">
