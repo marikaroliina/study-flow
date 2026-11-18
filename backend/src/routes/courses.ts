@@ -3,6 +3,16 @@ import { pool } from "../config/database";
 
 const router = Router();
 
+// Tarkistetaan, onko kyseessä tietokannan vierasavainvirhe.
+const isForeignKeyViolation = (error: unknown): boolean => {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "23503"
+  );
+};
+
 // Tarkistetaan kirjautuminen kaikissa reiteissä.
 router.use((req, res, next) => {
   if (!req.session.userId) {
@@ -14,7 +24,7 @@ router.use((req, res, next) => {
   next();
 });
 
-// GET: Hae kirjautuneen käyttäjän opintojaksot
+// GET: Haetaan kirjautuneen käyttäjän opintojaksot.
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(
@@ -35,7 +45,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST: Lisää uusi opintojakso
+// POST: Lisätään uusi opintojakso.
 router.post("/", async (req, res) => {
   try {
     const { name, description } = req.body ?? {};
@@ -80,7 +90,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PUT: Muokkaa opintojaksoa
+// PUT: Muokataan kirjautuneen käyttäjän omaa opintojaksoa.
 router.put("/:id", async (req, res) => {
   try {
     const { id } = req.params;
@@ -140,7 +150,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// DELETE: Poista opintojakso
+// DELETE: Poistetaan kirjautuneen käyttäjän oma opintojakso.
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
@@ -167,8 +177,15 @@ router.delete("/:id", async (req, res) => {
     return res.status(200).json({
       message: "Course deleted successfully"
     });
+
   } catch (error) {
     console.error("Delete course error:", error);
+
+    if (isForeignKeyViolation(error)) {
+      return res.status(409).json({
+        message: "Course cannot be deleted because it contains tasks"
+      });
+    }
 
     return res.status(500).json({
       message: "Failed to delete course"

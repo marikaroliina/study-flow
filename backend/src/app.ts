@@ -4,6 +4,8 @@ import healthRouter from "./routes/health";
 import coursesRouter from "./routes/courses";
 import { sessionMiddleware } from "./config/session";
 import authRouter from "./routes/auth";
+import studySessionsRouter from "./routes/studySessions";
+import tasksRouter from "./routes/tasks";
 
 const app = express();
 
@@ -20,5 +22,7 @@ app.use(sessionMiddleware);
 app.use("/api", healthRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/study-sessions", studySessionsRouter);
+app.use("/api/tasks", tasksRouter);
 
 export default app;
