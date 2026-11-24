@@ -3,6 +3,21 @@ import { pool } from "../config/database";
 
 const router = Router();
 
+const VALID_STATUSES = [
+  "pending",
+  "in_progress",
+  "completed"
+] as const;
+
+const isValidStatus = (value: unknown): boolean => {
+  return (
+    typeof value === "string" &&
+    VALID_STATUSES.includes(
+      value as typeof VALID_STATUSES[number]
+    )
+  );
+};
+
 const isValidId = (id: unknown): id is string => {
   return (
     typeof id === "string" &&
@@ -174,14 +189,10 @@ router.post("/", async (req: Request, res: Response) => {
 
     if (
       status !== undefined &&
-      status !== null &&
-      (
-        typeof status !== "string" ||
-        status.length > 20
-      )
+      !isValidStatus(status)
     ) {
       return res.status(400).json({
-        message: "Status must be a string of at most 20 characters or null"
+        message: "Invalid task status. Allowed values: pending, in_progress, completed"
       });
     }
 
@@ -355,9 +366,9 @@ router.put("/:id", async (req: Request, res: Response) => {
     }
 
     if (body.status !== undefined) {
-      if (!isValidOptionalString(body.status, 20)) {
+      if (!isValidStatus(body.status)) {
         return res.status(400).json({
-          message: "Invalid status"
+          message: "Invalid task status. Allowed values: pending, in_progress, completed"
         });
       }
 

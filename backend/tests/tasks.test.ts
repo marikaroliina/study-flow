@@ -42,7 +42,6 @@ describe("Tasks API authentication and user isolation", () => {
 
     createdEmails.push(emailA, emailB);
 
-    // Rekisteröidään ensimmäinen käyttäjä.
     const registerA = await agentA
       .post("/api/auth/register")
       .send({
@@ -53,7 +52,6 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(registerA.status).toBe(201);
 
-    // Rekisteröidään toinen käyttäjä.
     const registerB = await agentB
       .post("/api/auth/register")
       .send({
@@ -64,7 +62,6 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(registerB.status).toBe(201);
 
-    // Käyttäjä A luo oman kurssinsa.
     const courseA = await agentA
       .post("/api/courses")
       .send({
@@ -74,7 +71,6 @@ describe("Tasks API authentication and user isolation", () => {
     expect(courseA.status).toBe(201);
     createdCourseIds.push(courseA.body.id);
 
-    // Käyttäjä B luo oman kurssinsa.
     const courseB = await agentB
       .post("/api/courses")
       .send({
@@ -84,7 +80,6 @@ describe("Tasks API authentication and user isolation", () => {
     expect(courseB.status).toBe(201);
     createdCourseIds.push(courseB.body.id);
 
-    // Käyttäjä A luo tehtävän.
     const createResponse = await agentA
       .post("/api/tasks")
       .send({
@@ -105,7 +100,6 @@ describe("Tasks API authentication and user isolation", () => {
     const taskId = createResponse.body.id;
     createdTaskIds.push(taskId);
 
-    // Käyttäjä A hakee kaikki omat tehtävänsä.
     const listResponse = await agentA
       .get("/api/tasks");
 
@@ -113,7 +107,6 @@ describe("Tasks API authentication and user isolation", () => {
     expect(listResponse.body).toHaveLength(1);
     expect(listResponse.body[0].id).toBe(taskId);
 
-    // Käyttäjä A hakee yksittäisen tehtävän.
     const getResponse = await agentA
       .get(`/api/tasks/${taskId}`);
 
@@ -122,7 +115,6 @@ describe("Tasks API authentication and user isolation", () => {
       "Complete mathematics homework"
     );
 
-    // Käyttäjä A muokkaa tehtävää.
     const updateResponse = await agentA
       .put(`/api/tasks/${taskId}`)
       .send({
@@ -136,7 +128,6 @@ describe("Tasks API authentication and user isolation", () => {
     );
     expect(updateResponse.body.status).toBe("completed");
 
-    // Käyttäjä B ei voi luoda tehtävää käyttäjän A kurssille.
     const foreignCourseTask = await agentB
       .post("/api/tasks")
       .send({
@@ -144,26 +135,19 @@ describe("Tasks API authentication and user isolation", () => {
         title: "Unauthorized task"
       });
 
-       // console.log("Course A ID:", courseA.body.id);
-       // console.log("Course B ID:", courseB.body.id);
-       // console.log("Foreign course response:", foreignCourseTask.body);
-    
-      expect(foreignCourseTask.status).toBe(404);
+    expect(foreignCourseTask.status).toBe(404);
 
-    // Käyttäjä B ei näe käyttäjän A tehtäviä.
     const otherListResponse = await agentB
       .get("/api/tasks");
 
     expect(otherListResponse.status).toBe(200);
     expect(otherListResponse.body).toHaveLength(0);
 
-    // Käyttäjä B ei voi hakea käyttäjän A tehtävää.
     const otherGetResponse = await agentB
       .get(`/api/tasks/${taskId}`);
 
     expect(otherGetResponse.status).toBe(404);
 
-    // Käyttäjä B ei voi muokata käyttäjän A tehtävää.
     const otherUpdateResponse = await agentB
       .put(`/api/tasks/${taskId}`)
       .send({
@@ -172,13 +156,11 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(otherUpdateResponse.status).toBe(404);
 
-    // Käyttäjä B ei voi poistaa käyttäjän A tehtävää.
     const otherDeleteResponse = await agentB
       .delete(`/api/tasks/${taskId}`);
 
     expect(otherDeleteResponse.status).toBe(404);
 
-    // Varmistetaan, ettei käyttäjän A tehtävää muutettu.
     const ownerGetResponse = await agentA
       .get(`/api/tasks/${taskId}`);
 
@@ -187,13 +169,11 @@ describe("Tasks API authentication and user isolation", () => {
       "Updated mathematics homework"
     );
 
-    // Käyttäjä A poistaa oman tehtävänsä.
     const deleteResponse = await agentA
       .delete(`/api/tasks/${taskId}`);
 
     expect(deleteResponse.status).toBe(200);
 
-    // Poistettua tehtävää ei enää löydy.
     const deletedGetResponse = await agentA
       .get(`/api/tasks/${taskId}`);
 
@@ -225,7 +205,6 @@ describe("Tasks API authentication and user isolation", () => {
     expect(courseResponse.status).toBe(201);
     createdCourseIds.push(courseResponse.body.id);
 
-    // Tyhjä tehtävän nimi.
     const emptyTitle = await agent
       .post("/api/tasks")
       .send({
@@ -235,7 +214,6 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(emptyTitle.status).toBe(400);
 
-    // Virheellinen kurssitunnus.
     const invalidCourse = await agent
       .post("/api/tasks")
       .send({
@@ -245,7 +223,6 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(invalidCourse.status).toBe(400);
 
-    // Virheellinen päivämäärä.
     const invalidDate = await agent
       .post("/api/tasks")
       .send({
@@ -256,7 +233,6 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(invalidDate.status).toBe(400);
 
-    // Virheellinen tehtävätunnus.
     const invalidGet = await agent
       .get("/api/tasks/abc");
 
@@ -275,11 +251,168 @@ describe("Tasks API authentication and user isolation", () => {
 
     expect(invalidDelete.status).toBe(400);
   });
+
+  it("should accept all valid task statuses", async () => {
+    const agent = request.agent(app);
+
+    const email = `tasks-valid-status-${Date.now()}@example.com`;
+    createdEmails.push(email);
+
+    const registerResponse = await agent
+      .post("/api/auth/register")
+      .send({
+        email,
+        password: "TestPassword123",
+        language: "fi"
+      });
+
+    expect(registerResponse.status).toBe(201);
+
+    const courseResponse = await agent
+      .post("/api/courses")
+      .send({
+        name: "Valid status course"
+      });
+
+    expect(courseResponse.status).toBe(201);
+    createdCourseIds.push(courseResponse.body.id);
+
+    const validStatuses = [
+      "pending",
+      "in_progress",
+      "completed"
+    ];
+
+    for (const status of validStatuses) {
+      const response = await agent
+        .post("/api/tasks")
+        .send({
+          course_id: courseResponse.body.id,
+          title: `Task with status ${status}`,
+          status
+        });
+
+      expect(response.status).toBe(201);
+      expect(response.body.status).toBe(status);
+
+      createdTaskIds.push(response.body.id);
+    }
+  });
+
+  it("should reject invalid task statuses when creating tasks", async () => {
+    const agent = request.agent(app);
+
+    const email = `tasks-invalid-status-${Date.now()}@example.com`;
+    createdEmails.push(email);
+
+    const registerResponse = await agent
+      .post("/api/auth/register")
+      .send({
+        email,
+        password: "TestPassword123",
+        language: "fi"
+      });
+
+    expect(registerResponse.status).toBe(201);
+
+    const courseResponse = await agent
+      .post("/api/courses")
+      .send({
+        name: "Invalid status course"
+      });
+
+    expect(courseResponse.status).toBe(201);
+    createdCourseIds.push(courseResponse.body.id);
+
+    const invalidStatuses = [
+      "waiting",
+      "done",
+      "invalid",
+      "123",
+      "",
+      "PENDING"
+    ];
+
+    for (const status of invalidStatuses) {
+      const response = await agent
+        .post("/api/tasks")
+        .send({
+          course_id: courseResponse.body.id,
+          title: `Invalid task status ${status}`,
+          status
+        });
+
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("should reject invalid task statuses when updating tasks", async () => {
+    const agent = request.agent(app);
+
+    const email = `tasks-update-status-${Date.now()}@example.com`;
+    createdEmails.push(email);
+
+    const registerResponse = await agent
+      .post("/api/auth/register")
+      .send({
+        email,
+        password: "TestPassword123",
+        language: "fi"
+      });
+
+    expect(registerResponse.status).toBe(201);
+
+    const courseResponse = await agent
+      .post("/api/courses")
+      .send({
+        name: "Update status course"
+      });
+
+    expect(courseResponse.status).toBe(201);
+    createdCourseIds.push(courseResponse.body.id);
+
+    const taskResponse = await agent
+      .post("/api/tasks")
+      .send({
+        course_id: courseResponse.body.id,
+        title: "Task for status update test",
+        status: "pending"
+      });
+
+    expect(taskResponse.status).toBe(201);
+
+    const taskId = taskResponse.body.id;
+    createdTaskIds.push(taskId);
+
+    const invalidStatuses = [
+      "waiting",
+      "done",
+      "invalid",
+      "123",
+      "",
+      "PENDING"
+    ];
+
+    for (const status of invalidStatuses) {
+      const response = await agent
+        .put(`/api/tasks/${taskId}`)
+        .send({
+          status
+        });
+
+      expect(response.status).toBe(400);
+    }
+
+    const finalResponse = await agent
+      .get(`/api/tasks/${taskId}`);
+
+    expect(finalResponse.status).toBe(200);
+    expect(finalResponse.body.status).toBe("pending");
+  });
 });
 
 afterAll(async () => {
   try {
-    // Poistetaan ensin testien luomat tehtävät.
     if (createdTaskIds.length > 0) {
       await pool.query(
         "DELETE FROM tasks WHERE id = ANY($1::int[])",
@@ -287,7 +420,6 @@ afterAll(async () => {
       );
     }
 
-    // Poistetaan testien luomat kurssit.
     if (createdCourseIds.length > 0) {
       await pool.query(
         "DELETE FROM courses WHERE id = ANY($1::int[])",
@@ -295,7 +427,6 @@ afterAll(async () => {
       );
     }
 
-    // Poistetaan testien luomat käyttäjät.
     for (const email of createdEmails) {
       await pool.query(
         "DELETE FROM users WHERE email = $1",
