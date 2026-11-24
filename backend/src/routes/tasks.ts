@@ -80,7 +80,15 @@ router.use((req: Request, res: Response, next) => {
 router.get("/", async (req: Request, res: Response) => {
   try {
     const result = await pool.query(
-      `SELECT tasks.*
+      `SELECT
+         tasks.id,
+         tasks.course_id,
+         tasks.title,
+         tasks.description,
+         TO_CHAR(tasks.due_date, 'YYYY-MM-DD') AS due_date,
+         tasks.priority,
+         tasks.status,
+         tasks.created_at
        FROM tasks
        JOIN courses ON tasks.course_id = courses.id
        WHERE courses.user_id = $1
@@ -110,7 +118,15 @@ router.get("/:id", async (req: Request, res: Response) => {
     }
 
     const result = await pool.query(
-      `SELECT tasks.*
+      `SELECT
+         tasks.id,
+         tasks.course_id,
+         tasks.title,
+         tasks.description,
+         TO_CHAR(tasks.due_date, 'YYYY-MM-DD') AS due_date,
+         tasks.priority,
+         tasks.status,
+         tasks.created_at
        FROM tasks
        JOIN courses ON tasks.course_id = courses.id
        WHERE tasks.id = $1
@@ -213,7 +229,15 @@ router.post("/", async (req: Request, res: Response) => {
       `INSERT INTO tasks
        (course_id, title, description, due_date, priority, status)
        VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING *`,
+       RETURNING
+         id,
+         course_id,
+         title,
+         description,
+         TO_CHAR(due_date, 'YYYY-MM-DD') AS due_date,
+         priority,
+         status,
+         created_at`,
       [
         course_id,
         title.trim(),
@@ -248,6 +272,7 @@ router.put("/:id", async (req: Request, res: Response) => {
 
     if (
       typeof body !== "object" ||
+      body === null ||
       Array.isArray(body)
     ) {
       return res.status(400).json({
@@ -268,14 +293,19 @@ router.put("/:id", async (req: Request, res: Response) => {
 
     if (
       suppliedFields.length === 0 ||
-      suppliedFields.some(field => !allowedFields.includes(field))
+      suppliedFields.some(
+        field => !allowedFields.includes(field)
+      )
     ) {
       return res.status(400).json({
         message: "Invalid or missing task fields"
       });
     }
 
-    const updates: { column: string; value: unknown }[] = [];
+    const updates: {
+      column: string;
+      value: unknown;
+    }[] = [];
 
     if (body.course_id !== undefined) {
       if (
@@ -378,10 +408,17 @@ router.put("/:id", async (req: Request, res: Response) => {
       });
     }
 
+    if (updates.length === 0) {
+      return res.status(400).json({
+        message: "No valid fields provided"
+      });
+    }
+
     const values = updates.map(update => update.value);
 
     const assignments = updates.map(
-      (update, index) => `${update.column} = $${index + 1}`
+      (update, index) =>
+        `${update.column} = $${index + 1}`
     );
 
     values.push(id);
@@ -397,7 +434,15 @@ router.put("/:id", async (req: Request, res: Response) => {
            WHERE courses.id = tasks.course_id
              AND courses.user_id = $${values.length}
          )
-       RETURNING tasks.*`,
+       RETURNING
+         tasks.id,
+         tasks.course_id,
+         tasks.title,
+         tasks.description,
+         TO_CHAR(tasks.due_date, 'YYYY-MM-DD') AS due_date,
+         tasks.priority,
+         tasks.status,
+         tasks.created_at`,
       values
     );
 
