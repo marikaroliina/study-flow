@@ -21,30 +21,43 @@ router.get("/", async (req: Request, res: Response) => {
 
     const result = await pool.query(
       `SELECT
-        (SELECT COUNT(*)
-         FROM courses
-         WHERE user_id = $1
+        (
+          SELECT COUNT(*)
+          FROM courses
+          WHERE user_id = $1
         )::INTEGER AS total_courses,
 
-        (SELECT COUNT(*)
-         FROM tasks
-         JOIN courses ON tasks.course_id = courses.id
-         WHERE courses.user_id = $1
+        (
+          SELECT COUNT(*)
+          FROM tasks
+          JOIN courses ON tasks.course_id = courses.id
+          WHERE courses.user_id = $1
         )::INTEGER AS total_tasks,
 
-        (SELECT COUNT(*)
-         FROM tasks
-         JOIN courses ON tasks.course_id = courses.id
-         WHERE courses.user_id = $1
-           AND tasks.status = 'completed'
+        (
+          SELECT COUNT(*)
+          FROM tasks
+          JOIN courses ON tasks.course_id = courses.id
+          WHERE courses.user_id = $1
+            AND tasks.status = 'completed'
         )::INTEGER AS completed_tasks,
 
-        (SELECT COUNT(*)
-         FROM tasks
-         JOIN courses ON tasks.course_id = courses.id
-         WHERE courses.user_id = $1
-           AND tasks.status IS DISTINCT FROM 'completed'
-        )::INTEGER AS pending_tasks`,
+        (
+          SELECT COUNT(*)
+          FROM tasks
+          JOIN courses ON tasks.course_id = courses.id
+          WHERE courses.user_id = $1
+            AND tasks.status IS DISTINCT FROM 'completed'
+        )::INTEGER AS pending_tasks,
+
+        (
+          SELECT COUNT(*)
+          FROM tasks
+          JOIN courses ON tasks.course_id = courses.id
+          WHERE courses.user_id = $1
+            AND tasks.status IS DISTINCT FROM 'completed'
+            AND tasks.due_date < CURRENT_DATE
+        )::INTEGER AS overdue_tasks`,
 
       [userId]
     );
@@ -58,11 +71,12 @@ router.get("/", async (req: Request, res: Response) => {
       ? 0
       : Math.round((completedTasks / totalTasks) * 100);
 
+    // Haetaan viisi seuraavaa määräaikaa.
     const deadlines = await pool.query(
       `SELECT
         tasks.id,
         tasks.title,
-        tasks.due_date,
+        TO_CHAR(tasks.due_date, 'YYYY-MM-DD') AS due_date,
         tasks.status,
         courses.id AS course_id,
         courses.name AS course_name
@@ -81,6 +95,7 @@ router.get("/", async (req: Request, res: Response) => {
       totalTasks,
       completedTasks,
       pendingTasks: Number(stats.pending_tasks),
+      overdueTasks: Number(stats.overdue_tasks),
       progress,
       upcomingDeadlines: deadlines.rows
     });

@@ -13,8 +13,7 @@ const createdEmails: string[] = [];
 const createdCourseIds: number[] = [];
 const createdTaskIds: number[] = [];
 
-describe("Dashboard API authentication and user isolation", () => {
-
+describe("Dashboard API authentication and statistics", () => {
   it("should reject unauthenticated users", async () => {
     const responses = await Promise.all([
       request(app).get("/api/dashboard"),
@@ -26,82 +25,148 @@ describe("Dashboard API authentication and user isolation", () => {
     }
   });
 
-  it("should return correct dashboard statistics and protect user data", async () => {
-    const agentA = request.agent(app);
-    const agentB = request.agent(app);
+  it("should return correct dashboard statistics", async () => {
+    const agent = request.agent(app);
 
-    const emailA = `dashboard-owner-${Date.now()}@example.com`;
-    const emailB = `dashboard-other-${Date.now()}@example.com`;
+    const email = `dashboard-stats-${Date.now()}@example.com`;
+    createdEmails.push(email);
 
-    createdEmails.push(emailA, emailB);
-
-    // Rekisteröidään käyttäjä A.
-    const registerA = await agentA
+    const register = await agent
       .post("/api/auth/register")
       .send({
-        email: emailA,
+        email,
         password: "TestPassword123",
         language: "fi"
       });
 
-    expect(registerA.status).toBe(201);
+    expect(register.status).toBe(201);
 
-    // Rekisteröidään käyttäjä B.
-    const registerB = await agentB
-      .post("/api/auth/register")
-      .send({
-        email: emailB,
-        password: "TestPassword123",
-        language: "en"
-      });
-
-    expect(registerB.status).toBe(201);
-
-    // Käyttäjä A luo kurssin.
-    const courseResponse = await agentA
+    const course1 = await agent
       .post("/api/courses")
-      .send({
-        name: "Dashboard test course"
-      });
+      .send({ name: "Mathematics" });
 
-    expect(courseResponse.status).toBe(201);
+    const course2 = await agent
+      .post("/api/courses")
+      .send({ name: "Programming" });
 
-    const courseId = courseResponse.body.id;
-    createdCourseIds.push(courseId);
+    expect(course1.status).toBe(201);
+    expect(course2.status).toBe(201);
 
-    // Käyttäjä A luo tehtävän.
-    const taskResponse = await agentA
+    createdCourseIds.push(course1.body.id, course2.body.id);
+
+    const tasks = [
+      {
+        title: "Completed task",
+        status: "completed",
+        due_date: "2026-12-01"
+      },
+      {
+        title: "Pending task",
+        status: "pending",
+        due_date: "2026-12-02"
+      },
+      {
+        title: "In progress task",
+        status: "in_progress",
+        due_date: "2026-12-03"
+      }
+    ];
+
+    for (const task of tasks) {
+      const response = await agent
+        .post("/api/tasks")
+        .send({
+          course_id: course1.body.id,
+          ...task
+        });
+
+      expect(response.status).toBe(201);
+      createdTaskIds.push(response.body.id);
+    }
+
+    const dashboard = await agent.get("/api/dashboard");
+
+    expect(dashboard.status).toBe(200);
+
+    expect(dashboard.body).toMatchObject({
+      totalCourses: 2,
+      totalTasks: 3,
+      completedTasks: 1,
+      pendingTasks: 2,
+      progress: 33
+    });
+
+    expect(dashboard.body.upcomingDeadlines).toHaveLength(2);
+
+    expect(
+      dashboard.body.upcomingDeadlines.map(
+        (task: { title: string }) => task.title
+      )
+    ).toContain("Pending task");
+
+    expect(
+      dashboard.body.upcomingDeadlines.map(
+        (task: { title: string }) => task.title
+      )
+    ).toContain("In progress task");
+  });
+
+  it("should isolate dashboard data between users", async () => {
+    const agentA = request.agent(app);
+    const agentB = request.agent(app);
+
+    const emailA = `dashboard-a-${Date.now()}@example.com`;
+    const emailB = `dashboard-b-${Date.now()}@example.com`;
+
+    createdEmails.push(emailA, emailB);
+
+    for (const [agent, email] of [
+      [agentA, emailA],
+      [agentB, emailB]
+    ] as const) {
+      const response = await agent
+        .post("/api/auth/register")
+        .send({
+          email,
+          password: "TestPassword123",
+          language: "fi"
+        });
+
+      expect(response.status).toBe(201);
+    }
+
+    const course = await agentA
+      .post("/api/courses")
+      .send({ name: "Private course" });
+
+    expect(course.status).toBe(201);
+    createdCourseIds.push(course.body.id);
+
+    const task = await agentA
       .post("/api/tasks")
       .send({
-        course_id: courseId,
-        title: "Dashboard test task",
-        priority: "high",
+        course_id: course.body.id,
+        title: "Private task",
         status: "completed"
       });
 
-    expect(taskResponse.status).toBe(201);
+    expect(task.status).toBe(201);
+    createdTaskIds.push(task.body.id);
 
-    const taskId = taskResponse.body.id;
-    createdTaskIds.push(taskId);
+    const dashboardA = await agentA.get("/api/dashboard");
+    const dashboardB = await agentB.get("/api/dashboard");
 
-    // Haetaan käyttäjän A dashboard.
-    const dashboardResponse = await agentA
-      .get("/api/dashboard");
+    expect(dashboardA.status).toBe(200);
+    expect(dashboardB.status).toBe(200);
 
-    expect(dashboardResponse.status).toBe(200);
+    expect(dashboardA.body.totalCourses).toBe(1);
+    expect(dashboardA.body.totalTasks).toBe(1);
 
-    // Käyttäjä B ei saa nähdä käyttäjän A tietoja.
-    const otherDashboard = await agentB
-      .get("/api/dashboard");
-
-    expect(otherDashboard.status).toBe(200);
-
-    // Tarkistetaan, että käyttäjällä B ei ole käyttäjän A tehtäviä.
-    const otherTasks = await agentB
-      .get("/api/tasks");
-
-    expect(otherTasks.status).toBe(200);
-    expect(otherTasks.body).toHaveLength(0);
+    expect(dashboardB.body.totalCourses).toBe(0);
+    expect(dashboardB.body.totalTasks).toBe(0);
+    expect(dashboardB.body.completedTasks).toBe(0);
+    expect(dashboardB.body.progress).toBe(0);
+    expect(dashboardB.body.upcomingDeadlines).toHaveLength(0);
   });
 
   it("should return zero progress when user has no tasks", async () => {
@@ -110,8 +175,7 @@ describe("Dashboard API authentication and user isolation", () => {
     const email = `dashboard-empty-${Date.now()}@example.com`;
     createdEmails.push(email);
 
-    // Rekisteröidään käyttäjä.
-    const registerResponse = await agent
+    const register = await agent
       .post("/api/auth/register")
       .send({
         email,
@@ -119,23 +183,25 @@ describe("Dashboard API authentication and user isolation", () => {
         language: "fi"
       });
 
-    expect(registerResponse.status).toBe(201);
+    expect(register.status).toBe(201);
 
-    // Haetaan tyhjän käyttäjän dashboard.
-    const dashboardResponse = await agent
-      .get("/api/dashboard");
+    const dashboard = await agent.get("/api/dashboard");
 
-    expect(dashboardResponse.status).toBe(200);
+    expect(dashboard.status).toBe(200);
 
-    // Tarkistetaan, että vastaus on kelvollinen.
-    expect(dashboardResponse.body).toBeDefined();
+    expect(dashboard.body).toMatchObject({
+      totalCourses: 0,
+      totalTasks: 0,
+      completedTasks: 0,
+      pendingTasks: 0,
+      progress: 0,
+      upcomingDeadlines: []
+    });
   });
 });
 
 afterAll(async () => {
   try {
-    // 1. Poistetaan ensin opiskelusessiot,
-    // jotka mahdollisesti viittaavat testien tehtäviin.
     if (createdTaskIds.length > 0) {
       await pool.query(
         `DELETE FROM study_sessions
@@ -143,7 +209,6 @@ afterAll(async () => {
         [createdTaskIds]
       );
 
-      // 2. Poistetaan testien luomat tehtävät.
       await pool.query(
         `DELETE FROM tasks
          WHERE id = ANY($1::int[])`,
@@ -151,7 +216,6 @@ afterAll(async () => {
       );
     }
 
-    // 3. Poistetaan testien luomat kurssit.
     if (createdCourseIds.length > 0) {
       await pool.query(
         `DELETE FROM courses
@@ -160,15 +224,12 @@ afterAll(async () => {
       );
     }
 
-    // 4. Poistetaan testien luomat käyttäjät.
     for (const email of createdEmails) {
       await pool.query(
-        `DELETE FROM users
-         WHERE email = $1`,
+        `DELETE FROM users WHERE email = $1`,
         [email]
       );
     }
-
   } finally {
     await pool.end();
   }
