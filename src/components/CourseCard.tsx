@@ -1,17 +1,27 @@
 import { useState } from "react";
 
 type CourseCardProps = {
+  id: number;
   title: string;
   description: string;
   credits: number;
   tasks: number;
+  onDelete: () => void;
+  onEdit: (
+    id: number,
+    title: string,
+    description: string
+  ) => void;
 };
 
 export default function CourseCard({
+  id,
   title,
   description,
   credits,
   tasks,
+  onDelete,
+  onEdit,
 }: CourseCardProps) {
 
     // Hallitsee kolmen pisteen valikon näkyvyyttä
@@ -62,11 +72,15 @@ export default function CourseCard({
         {menuOpen && (
           <div className="absolute right-6 top-16 bg-white border rounded-lg shadow-md w-44">
 
-            <button className="block w-full text-left px-4 py-2 hover:bg-slate-100">
+            <button
+              onClick={() => onEdit(id, title, description)}
+              className="block w-full text-left px-4 py-2 hover:bg-slate-100">
               Muokkaa opintojaksoa
             </button>
 
-            <button className="block w-full text-left px-4 py-2 text-red-600 hover:bg-slate-100">
+            <button
+              onClick={onDelete} 
+              className="block w-full text-left px-4 py-2 text-red-600 hover:bg-slate-100">
               Poista opintojakso
             </button>
 
