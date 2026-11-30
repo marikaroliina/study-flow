@@ -38,7 +38,6 @@ describe("Study Sessions API authentication and user isolation", () => {
 
     createdEmails.push(emailA, emailB);
 
-    // Rekisteröidään käyttäjä A.
     const registerA = await agentA
       .post("/api/auth/register")
       .send({
@@ -49,7 +48,6 @@ describe("Study Sessions API authentication and user isolation", () => {
 
     expect(registerA.status).toBe(201);
 
-    // Rekisteröidään käyttäjä B.
     const registerB = await agentB
       .post("/api/auth/register")
       .send({
@@ -60,7 +58,6 @@ describe("Study Sessions API authentication and user isolation", () => {
 
     expect(registerB.status).toBe(201);
 
-    // Käyttäjä A luo kurssin.
     const courseResponse = await agentA
       .post("/api/courses")
       .send({
@@ -72,7 +69,6 @@ describe("Study Sessions API authentication and user isolation", () => {
     const courseId = courseResponse.body.id;
     createdCourseIds.push(courseId);
 
-    // Käyttäjä A luo tehtävän.
     const taskResponse = await agentA
       .post("/api/tasks")
       .send({
@@ -85,7 +81,6 @@ describe("Study Sessions API authentication and user isolation", () => {
     const taskId = taskResponse.body.id;
     createdTaskIds.push(taskId);
 
-    // Käyttäjä A aloittaa opiskelusession.
     const startResponse = await agentA
       .post("/api/study-sessions/start")
       .send({
@@ -102,27 +97,23 @@ describe("Study Sessions API authentication and user isolation", () => {
     const sessionId = startResponse.body.id;
     createdSessionIds.push(sessionId);
 
-    // Käyttäjä ei voi aloittaa toista aktiivista sessiota.
     const secondStart = await agentA
       .post("/api/study-sessions/start");
 
     expect(secondStart.status).toBe(409);
 
-    // Haetaan aktiivinen sessio.
     const activeResponse = await agentA
       .get("/api/study-sessions/active");
 
     expect(activeResponse.status).toBe(200);
     expect(activeResponse.body.id).toBe(sessionId);
 
-    // Käyttäjä B ei näe käyttäjän A aktiivista sessiota.
     const otherActive = await agentB
       .get("/api/study-sessions/active");
 
     expect(otherActive.status).toBe(200);
     expect(otherActive.body).toBeNull();
 
-    // Käyttäjä B ei voi aloittaa sessiota käyttäjän A tehtävälle.
     const foreignTask = await agentB
       .post("/api/study-sessions/start")
       .send({
@@ -131,13 +122,11 @@ describe("Study Sessions API authentication and user isolation", () => {
 
     expect(foreignTask.status).toBe(404);
 
-    // Käyttäjä B ei voi lopettaa käyttäjän A sessiota.
     const foreignStop = await agentB
       .post(`/api/study-sessions/${sessionId}/stop`);
 
     expect(foreignStop.status).toBe(404);
 
-    // Käyttäjä A lopettaa oman session.
     const stopResponse = await agentA
       .post(`/api/study-sessions/${sessionId}/stop`);
 
@@ -145,13 +134,11 @@ describe("Study Sessions API authentication and user isolation", () => {
     expect(stopResponse.body.ended_at).not.toBeNull();
     expect(stopResponse.body.duration_minutes).toBeGreaterThanOrEqual(0);
 
-    // Jo lopetettua sessiota ei voi lopettaa uudelleen.
     const secondStop = await agentA
       .post(`/api/study-sessions/${sessionId}/stop`);
 
     expect(secondStop.status).toBe(404);
 
-    // Haetaan opiskeluhistoria.
     const historyResponse = await agentA
       .get("/api/study-sessions/history");
 
@@ -159,30 +146,24 @@ describe("Study Sessions API authentication and user isolation", () => {
     expect(historyResponse.body).toHaveLength(1);
     expect(historyResponse.body[0].id).toBe(sessionId);
 
-    // Käyttäjä B ei näe käyttäjän A opiskeluhistoriaa.
     const otherHistory = await agentB
       .get("/api/study-sessions/history");
 
     expect(otherHistory.status).toBe(200);
     expect(otherHistory.body).toHaveLength(0);
 
-    // Haetaan viikkotilastot.
     const weeklyResponse = await agentA
       .get("/api/study-sessions/weekly");
 
     expect(weeklyResponse.status).toBe(200);
-
     expect(weeklyResponse.body).toHaveProperty("totalMinutes");
     expect(weeklyResponse.body).toHaveProperty("totalHours");
-
     expect(weeklyResponse.body.dailyStats).toHaveLength(7);
 
-    // Tarkistetaan kokonaisminuuttien tietotyyppi.
     expect(
       weeklyResponse.body.totalMinutes
     ).toBeGreaterThanOrEqual(0);
 
-    // Tarkistetaan tuntien laskeminen minuuteista.
     expect(
       weeklyResponse.body.totalHours
     ).toBe(
@@ -191,7 +172,6 @@ describe("Study Sessions API authentication and user isolation", () => {
       )
     );
 
-    // Tarkistetaan viikonpäivät.
     expect(
       weeklyResponse.body.dailyStats.map(
         (day: { day: string }) => day.day
@@ -206,13 +186,11 @@ describe("Study Sessions API authentication and user isolation", () => {
       "Sunday"
     ]);
 
-    // Tarkistetaan jokaisen päivän minuuttimäärä.
     for (const day of weeklyResponse.body.dailyStats) {
       expect(typeof day.minutes).toBe("number");
       expect(day.minutes).toBeGreaterThanOrEqual(0);
     }
 
-    // Käyttäjä B ei näe käyttäjän A opiskelutilastoja.
     const otherWeekly = await agentB
       .get("/api/study-sessions/weekly");
 
@@ -220,9 +198,7 @@ describe("Study Sessions API authentication and user isolation", () => {
     expect(otherWeekly.body.totalMinutes).toBe(0);
     expect(otherWeekly.body.totalHours).toBe(0);
 
-    expect(
-      otherWeekly.body.dailyStats
-    ).toHaveLength(7);
+    expect(otherWeekly.body.dailyStats).toHaveLength(7);
 
     expect(
       otherWeekly.body.dailyStats.every(
@@ -247,7 +223,6 @@ describe("Study Sessions API authentication and user isolation", () => {
 
     expect(registerResponse.status).toBe(201);
 
-    // Virheellinen tehtävätunnus.
     const invalidTask = await agent
       .post("/api/study-sessions/start")
       .send({
@@ -256,17 +231,63 @@ describe("Study Sessions API authentication and user isolation", () => {
 
     expect(invalidTask.status).toBe(400);
 
-    // Virheellinen sessiotunnus.
     const invalidStop = await agent
       .post("/api/study-sessions/abc/stop");
 
     expect(invalidStop.status).toBe(400);
   });
+
+  it("should prevent concurrent active sessions for the same user", async () => {
+    const agent = request.agent(app);
+
+    const email = `study-concurrent-${Date.now()}@example.com`;
+    createdEmails.push(email);
+
+    const registerResponse = await agent
+      .post("/api/auth/register")
+      .send({
+        email,
+        password: "TestPassword123",
+        language: "fi"
+      });
+
+    expect(registerResponse.status).toBe(201);
+
+    // Lähetetään kaksi aloituspyyntöä samanaikaisesti.
+    const responses = await Promise.all([
+      agent.post("/api/study-sessions/start"),
+      agent.post("/api/study-sessions/start")
+    ]);
+
+    const statuses = responses
+      .map(response => response.status)
+      .sort();
+
+    // Vain yksi pyyntö saa onnistua.
+    expect(statuses).toEqual([201, 409]);
+
+    const successfulResponse = responses.find(
+      response => response.status === 201
+    );
+
+    expect(successfulResponse).toBeDefined();
+
+    createdSessionIds.push(successfulResponse!.body.id);
+
+    // Varmistetaan, että käyttäjällä on yksi aktiivinen sessio.
+    const activeResponse = await agent
+      .get("/api/study-sessions/active");
+
+    expect(activeResponse.status).toBe(200);
+    expect(activeResponse.body.id).toBe(
+      successfulResponse!.body.id
+    );
+    expect(activeResponse.body.ended_at).toBeNull();
+  });
 });
 
 afterAll(async () => {
   try {
-    // Poistetaan testien luomat opiskelusessiot.
     if (createdSessionIds.length > 0) {
       await pool.query(
         "DELETE FROM study_sessions WHERE id = ANY($1::int[])",
@@ -274,7 +295,6 @@ afterAll(async () => {
       );
     }
 
-    // Poistetaan testien luomat tehtävät.
     if (createdTaskIds.length > 0) {
       await pool.query(
         "DELETE FROM tasks WHERE id = ANY($1::int[])",
@@ -282,7 +302,6 @@ afterAll(async () => {
       );
     }
 
-    // Poistetaan testien luomat kurssit.
     if (createdCourseIds.length > 0) {
       await pool.query(
         "DELETE FROM courses WHERE id = ANY($1::int[])",
@@ -290,7 +309,6 @@ afterAll(async () => {
       );
     }
 
-    // Poistetaan testien luomat käyttäjät.
     for (const email of createdEmails) {
       await pool.query(
         "DELETE FROM users WHERE email = $1",
