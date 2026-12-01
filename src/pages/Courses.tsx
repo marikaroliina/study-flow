@@ -1,58 +1,132 @@
 import {Link, useNavigate } from "react-router-dom"
 import CourseCard from "../components/CourseCard";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+type Course = {
+  id: number;
+  name: string;
+  description: string;
+  credits?: number;
+  tasks?: number;
+};
 
 export default function Courses() {
     const navigate = useNavigate();
     const [showForm, setShowForm] = useState(false);
 
-    const [courses, setCourses] = useState([
-  {
-    id: 1,
-    title: "Tietokannat",
-    description: "Relaatiotietokannat ja SQL",
-    credits: 5,
-    tasks: 3,
-  },
-  {
-    id: 2,
-    title: "Web-sovellukset",
-    description: "Full-stack sovelluskehitys",
-    credits: 5,
-    tasks: 2,
-  },
-  {
-    id: 3,
-    title: "Ohjelmistotuotanto",
-    description: "Projektityöskentely ja ohjelmistokehitys",
-    credits: 5,
-    tasks: 1,
-  },
-]);
+    const [courses, setCourses] = useState<Course[]>([]);
+  
+    
+
     const [courseTitle, setCourseTitle] = useState("");
     const [courseDescription, setCourseDescription] = useState("");
-    const [courseCredits, setCourseCredits] = useState("");
+    
 
-    function handleAddCourse() {
-  const newCourse = {
-    id: Date.now(),
-    title: courseTitle,
-    description: courseDescription,
-    credits: Number(courseCredits),
-    tasks: 0,
-  };
+    async function handleAddCourse() {
+      await fetch(
+        "http://localhost:3000/api/courses",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: courseTitle,
+            description: courseDescription,
+          }),
+        } 
+      );
 
-  setCourses([
-    ...courses,
-    newCourse,
-  ]);
+      await fetchCourses();
 
   setCourseTitle("");
   setCourseDescription("");
-  setCourseCredits("");
+  
 
   setShowForm(false);
 }
+
+async function fetchCourses() {
+  try {
+    const response = await fetch(
+      "http://localhost:3000/api/courses",
+      {
+        credentials: "include",
+      }
+    );
+
+    const data = await response.json();
+    console.log("Courses from backend:", data);
+
+    if (Array.isArray(data)){
+    setCourses(data); }
+
+  } catch (error) {
+    console.error("Course fetch failed", error);
+  }
+}
+
+async function handleDeleteCourse(id: number) {
+  try {
+    await fetch(
+     `http://localhost:3000/api/courses/${id}`,
+     {
+      method: "DELETE",
+      credentials: "include",
+     } 
+    );
+    await fetchCourses();
+  } catch (error) {
+  console.error("Course deletion failed", error);
+  }
+}
+
+
+  async function handleEditCourse(
+    id: number,
+    name: string,
+    description: string
+  ) {
+    
+    const newName = prompt(
+      "Kurssin nimi:",
+      name
+    );
+
+    if (!newName) return;
+
+    const newDescription = prompt(
+      "Kurssin kuvaus:",
+      description
+    );
+
+    try {
+      await fetch(
+        `http://localhost:3000/api/courses/${id}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: newName,
+            description: newDescription
+          }),
+        }
+      );
+
+      await fetchCourses();
+
+    } catch (error) {
+      console.error("Course update failed", error);
+    }
+  }
+useEffect(() => {
+  fetchCourses();
+}, []);
+  
 
     return (
        <div className="min-h-screen bg-slate-100">
@@ -144,14 +218,6 @@ export default function Courses() {
                 className="w-full border rounded-lg p-3 mb-4"
             />
 
-            <input
-                type="number"
-                value={courseCredits}
-                onChange={(e) => setCourseCredits(e.target.value)}
-                placeholder="Opintopisteet"
-                className="w-full border rounded-lg p-3 mb-4"
-            />
-
             <div className="flex gap-3">
 
                 <button
@@ -165,26 +231,16 @@ export default function Courses() {
             </div>
         )}
 
-    
-       {/* Kurssit haetaan tällä hetkellä paikallisesta React-statesta.
-
-    Viikolla 4 korvataan backendistä haettavalla datalla:
-
-    GET /courses
-    POST /courses
-    PUT /courses/:id
-    DELETE /courses/:id
-
-    Tällöin courses-state päivitetään API:n palauttamalla datalla.
-*/}
-
 {courses.map((course) => (
   <CourseCard
     key={course.id}
-    title={course.title}
+    id={course.id}
+    title={course.name}
     description={course.description}
-    credits={course.credits}
-    tasks={course.tasks}
+    credits={course.credits ?? 0}
+    tasks={course.tasks ?? 0}
+    onDelete={() => handleDeleteCourse(course.id)}
+    onEdit={handleEditCourse}
   />
 ))}
 </main>
@@ -192,4 +248,3 @@ export default function Courses() {
 </div>
 );
 }
-
