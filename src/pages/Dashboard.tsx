@@ -33,6 +33,7 @@ export default function Dashboard() {
             <Link to="/courses" className="block hover:text-blue-300"> My Courses</Link>
             <Link to="/tasks" className="block hover:text-blue-300"> Tasks</Link>
             <Link to="/statistics" className="block hover:text-blue-300"> Statistics</Link>
+            <Link to="/study-timer" className="block hover:text-blue-300"> Study Timer</Link>
           </nav>
 
           <div className="mt-auto pt-8">
