@@ -8,10 +8,15 @@ const router = Router();
 router.post("/register", async (req, res) => {
   const { email, password, language } = req.body ?? {};
 
-  if (
-    typeof email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
+  if (typeof email !== "string") {
+    return res.status(400).json({
+      message: "Valid email address is required"
+    });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return res.status(400).json({
       message: "Valid email address is required"
     });
@@ -19,10 +24,11 @@ router.post("/register", async (req, res) => {
 
   if (
     typeof password !== "string" ||
-    password.length < 8
+    password.length < 8 ||
+    password.length > 128
   ) {
     return res.status(400).json({
-      message: "Password must contain at least 8 characters"
+      message: "Password must contain 8–128 characters"
     });
   }
 
@@ -36,17 +42,6 @@ router.post("/register", async (req, res) => {
   }
 
   try {
-    const existingUser = await pool.query(
-      "SELECT id FROM users WHERE email = $1",
-      [email]
-    );
-
-    if (existingUser.rows.length > 0) {
-      return res.status(409).json({
-        message: "Email is already registered"
-      });
-    }
-
     const passwordHash = await argon2.hash(password, {
       type: argon2.argon2id
     });
@@ -55,38 +50,47 @@ router.post("/register", async (req, res) => {
       `INSERT INTO users (email, password_hash, language)
        VALUES ($1, $2, $3)
        RETURNING id, email, language`,
-      [email, passwordHash, language ?? "fi"]
+      [normalizedEmail, passwordHash, language ?? "fi"]
     );
 
     const user = result.rows[0];
 
-    req.session.userId = user.id;
-
-    req.session.save((error) => {
+    // Luodaan uusi istunto rekisteröitymisen yhteydessä.
+    req.session.regenerate((error) => {
       if (error) {
-        console.error("Session save failed:", error);
+        console.error("Session regeneration failed:", error);
 
         return res.status(500).json({
           message: "Could not create session"
         });
       }
 
-      return res.status(201).json({
-        message: "Registration successful",
-        user: {
-          id: user.id,
-          email: user.email,
-          language: user.language
+      req.session.userId = user.id;
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          console.error("Session save failed:", saveError);
+
+          return res.status(500).json({
+            message: "Could not create session"
+          });
         }
+
+        return res.status(201).json({
+          message: "Registration successful",
+          user: {
+            id: user.id,
+            email: user.email,
+            language: user.language
+          }
+        });
       });
     });
+
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505"
-    ) {
+    const dbError = error as { code?: string };
+
+    if (dbError.code === "23505") {
       return res.status(409).json({
         message: "Email is already registered"
       });
@@ -104,10 +108,15 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   const { email, password } = req.body ?? {};
 
-  if (
-    typeof email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
+  if (typeof email !== "string") {
+    return res.status(400).json({
+      message: "Valid email address is required"
+    });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return res.status(400).json({
       message: "Valid email address is required"
     });
@@ -115,10 +124,11 @@ router.post("/login", async (req, res) => {
 
   if (
     typeof password !== "string" ||
-    password.length === 0
+    password.length === 0 ||
+    password.length > 128
   ) {
     return res.status(400).json({
-      message: "Password is required"
+      message: "Invalid password"
     });
   }
 
@@ -127,7 +137,7 @@ router.post("/login", async (req, res) => {
       `SELECT id, email, password_hash, language
        FROM users
        WHERE email = $1`,
-      [email]
+      [normalizedEmail]
     );
 
     if (result.rows.length === 0) {
@@ -149,7 +159,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    // Luodaan uusi istunto onnistuneen kirjautumisen jälkeen.
+    // Uusitaan istunto onnistuneen kirjautumisen jälkeen.
     req.session.regenerate((error) => {
       if (error) {
         console.error("Session regeneration failed:", error);
@@ -180,6 +190,7 @@ router.post("/login", async (req, res) => {
         });
       });
     });
+
   } catch (error) {
     console.error("Login error:", error);
 
@@ -220,6 +231,7 @@ router.get("/me", async (req, res) => {
         language: user.language
       }
     });
+
   } catch (error) {
     console.error("Authentication check error:", error);
 

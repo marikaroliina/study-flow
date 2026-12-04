@@ -1,4 +1,3 @@
-
 import { Router, Request, Response } from "express";
 import { pool } from "../config/database";
 
@@ -82,6 +81,15 @@ router.post("/start", async (req: Request, res: Response) => {
     return res.status(201).json(result.rows[0]);
 
   } catch (error) {
+    const dbError = error as { code?: string };
+
+    // PostgreSQL 23505 = yksilöllisyysrajoituksen rikkominen.
+    if (dbError.code === "23505") {
+      return res.status(409).json({
+        message: "An active study session already exists"
+      });
+    }
+
     console.error("Start study session error:", error);
 
     return res.status(500).json({

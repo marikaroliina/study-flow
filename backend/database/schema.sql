@@ -45,3 +45,9 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expire
 ON user_sessions(expire);
+
+-- Ensure each user can have only one active study session.
+CREATE UNIQUE INDEX IF NOT EXISTS
+    idx_study_sessions_one_active_per_user
+ON study_sessions(user_id)
+WHERE ended_at IS NULL;
