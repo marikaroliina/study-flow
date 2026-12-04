@@ -9,6 +9,9 @@
 
     const [weeklyStats, setWeeklyStats] = useState<any>(null);
 
+    const [seconds, setSeconds] = useState(25 * 60); // 25 minutes in seconds
+    const [isRunning, setIsRunning] = useState(false);
+
 
 async function fetchActiveSession() {
     try {
@@ -37,6 +40,28 @@ useEffect(() => {
     fetchHistory();
     fetchWeeklyStats();
 }, []);
+
+useEffect(() => {
+    if (!isRunning) return;
+
+    const timer = setInterval(() => {
+        setSeconds((prev) => {
+            if (prev <= 1) {
+                setIsRunning(false);
+
+                alert("Pomodoro session completed! Take a short break.");
+
+                return 0;
+            }
+
+            return prev - 1;
+        });
+    }, 1000);
+
+    return () => clearInterval(timer);
+}, [isRunning]);
+        
+    
 
 async function startSession() {
     try {
@@ -131,6 +156,9 @@ async function stopSession() {
     }
 
 
+const minutes = Math.floor(seconds / 60);
+const remainingseconds = seconds % 60; 
+
     return (
  <div className="min-h-screen bg-slate-100">
 
@@ -194,6 +222,41 @@ async function stopSession() {
                     <p className="text-slate-600">
                         Seuraa opiskeluaikaasi ja opiskelusessioitasi.
                     </p>
+
+                    <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
+
+                        <h2 className="text-xl font-semibold mb-4">
+                            Pomodoro Timer
+                        </h2>
+
+                        <div className="text-5xl font-bold mb-6 text-center">
+                            {minutes}:{remainingseconds.toString().padStart(2, "0")}
+                        </div>
+
+                        <div className="flex gap-2">
+
+                            <button
+                                onClick={() => setIsRunning(true)}
+                                className="bg-green-600 hover:bg-green-700 texct-white px-4 py-2 rounded">
+                                Start
+                            </button>
+
+                            <button
+                                onClick={() => setIsRunning(false)}
+                                className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded">
+                                    Pause
+                                </button>
+
+                            <button 
+                                onClick={() => {
+                                    setIsRunning(false);
+                                    setSeconds(25 * 60);
+                                }}
+                                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
 
                     <div className="bg-white rounded-xl shadow p-6 mt-6">
 
