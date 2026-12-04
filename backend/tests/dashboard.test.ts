@@ -54,6 +54,14 @@ describe("Dashboard API authentication and statistics", () => {
 
     createdCourseIds.push(course1.body.id, course2.body.id);
 
+    // Luodaan dynaamiset tulevat määräajat.
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const dayAfterTomorrow = new Date(today);
+    dayAfterTomorrow.setDate(today.getDate() + 2);
+
     const tasks = [
       {
         title: "Completed task",
@@ -63,12 +71,12 @@ describe("Dashboard API authentication and statistics", () => {
       {
         title: "Pending task",
         status: "pending",
-        due_date: "2026-12-02"
+        due_date: tomorrow.toISOString().split("T")[0]
       },
       {
         title: "In progress task",
         status: "in_progress",
-        due_date: "2026-12-03"
+        due_date: dayAfterTomorrow.toISOString().split("T")[0]
       }
     ];
 
