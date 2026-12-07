@@ -96,7 +96,7 @@ Projektin suunniteltu kesto on kahdeksan viikkoa.
 
 🚧 **Kehitteillä**
 
-Projekti on alkuvaiheessa. Backendin ja PostgreSQL-tietokannan tekninen perusta on toteutettu, ja käyttöliittymän sekä muiden toimintojen kehitys etenee projektisuunnitelman mukaisesti.
+Projekti on kehitteillä. Backendin ja PostgreSQL-tietokannan tekninen perusta on toteutettu, ja käyttöliittymän sekä muiden toimintojen kehitys etenee projektisuunnitelman mukaisesti.
 
 ## Projektin tavoite
 
