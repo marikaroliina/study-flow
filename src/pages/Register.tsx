@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import StudyBG from '../assets/study-bg.png'
-import { Link } from 'react-router-dom'
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from 'react-router-dom'
+
 
 function Register() {
   const { register } = useAuth()
@@ -61,7 +61,7 @@ function Register() {
 
       <div className="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row w-full max-w-5xl min-h-[650px]">
 
-        {/* Left side */}
+        {/* Brändäys ja taustakuva */}
         <div
           className="w-full md:w-2/5 flex flex-col justify-center p-10 text-white bg-cover bg-center min-h-[250px] md:min-h-full"
           style={{
@@ -81,7 +81,7 @@ function Register() {
           </p>
         </div>
 
-        {/* Right side */}
+        {/* Rekisteröinti lomake */}
         <div className="w-full md:w-3/5 p-8 md:p-10">
 
           <h2 className="text-3xl font-bold mb-2">

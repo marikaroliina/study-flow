@@ -4,7 +4,6 @@ type CourseCardProps = {
   id: number;
   title: string;
   description: string;
-  credits: number;
   tasks: number;
   onDelete: () => void;
   onEdit: (
@@ -18,7 +17,6 @@ export default function CourseCard({
   id,
   title,
   description,
-  credits,
   tasks,
   onDelete,
   onEdit,
@@ -42,9 +40,7 @@ export default function CourseCard({
               {title}
             </h2>
 
-            <span className="bg-slate-100 text-slate-600 text-sm px-2 py-1 rounded">
-              {credits} op
-            </span>
+            
 
           </div>
 
@@ -70,7 +66,7 @@ export default function CourseCard({
 
           {/* Kurssin toiminnot */}
         {menuOpen && (
-          <div className="absolute right-6 top-16 bg-white border rounded-lg shadow-md w-44">
+          <div className="absolute right-6 top-16 z-50 bg-white border rounded-lg shadow-md w-44">
 
             <button
               onClick={() => onEdit(id, title, description)}

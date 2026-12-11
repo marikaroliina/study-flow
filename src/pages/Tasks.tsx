@@ -1,8 +1,8 @@
-import { Link, useNavigate } from "react-router-dom"
+import Sidebar from "../components/sidebar";
 import { useEffect, useState } from "react";
 
 
-/* Task-tyypitys */
+
 type Task = {
     id: number;
     course_id: number;
@@ -21,9 +21,8 @@ type Course = {
 
 
 export default function Tasks() {
-    const navigate = useNavigate();
+    
 
-    /* State */
     const [tasks, setTasks] = useState<Task[]>([]);
     const [filter, setFilter] = useState< "all" | "pending" | "completed">("all");
 
@@ -58,7 +57,6 @@ export default function Tasks() {
 
         const data = await response.json();
 
-        console.log("Tasks from backend:", data);
 
         setTasks(data);
 
@@ -133,6 +131,7 @@ export default function Tasks() {
     
         }   catch (error) {
             console.error("Error creating task:", error);
+            alert("Tehtävän lisääminen epäonnistui. Yritä uudelleen");
         }
     }
 
@@ -158,8 +157,10 @@ export default function Tasks() {
                 }
 
             await fetchTasks();
+
         }   catch (error) {
             console.error("Error updating task:", error);
+            alert("Tehtävän tilan muuttaminen epäonnistui. Yritä uudelleen.");
         }
     }
 
@@ -184,12 +185,20 @@ export default function Tasks() {
             }
 
             await fetchTasks();
+
         }   catch (error) {
             console.error("Error deleting task", error);
+            alert("Tehtävän poistaminen epäonnistui. Yritä uudelleen.");
         }
     }
 
     async function handleUpdateTask(taskId: number) {
+
+        if (!editingTitle.trim()) {
+            alert("Tehtävän nimi ei voi olla tyhjä.");
+            return;
+        }
+
         try {
             const response = await fetch(
                  `http://localhost:3000/api/tasks/${taskId}`, 
@@ -200,7 +209,7 @@ export default function Tasks() {
                     },
                     credentials: "include",
                     body: JSON.stringify({
-                        title: editingTitle,
+                        title: editingTitle.trim(),
                         due_date: editingDueDate || null,
                         priority: editingPriority,
                     })
@@ -220,10 +229,11 @@ export default function Tasks() {
 
         }   catch (error) {
             console.error("Error updating task:", error);
+            alert("Tehtävän muokkaaminen epäonnistui. Yritä uudelleen");
         }
     }
 
-
+// Haetaan tehtävät ja opintojaksot sivun avautuessa.
 useEffect(() =>  {
     fetchTasks();
     fetchCourses();
@@ -248,7 +258,7 @@ function getPriorityStyle(priority: string) {
             return "bg-red-100 text-red-600";
         
         case "normal":
-            return "bg-yellow-100 text-yello-600";
+            return "bg-yellow-100 text-yellow-600";
 
         case "low":
             return "bg-blue-100 text-blue-700";
@@ -275,63 +285,17 @@ function getPriorityLabel(priority: string) {
     return (
         <div className="min-h-screen bg-slate-100">
 
-            {/* Sivun rakenne */}
+            
 
-            <div className="flex">
+            <div className="flex flex-col md:flex-row min-h-screen">
 
-              {/* Sivupalkki */}
-
-                <aside className="w-64 min-h-screen bg-gradient-to-b from-indigo-950 to-blue-950 text-white p-6 flex flex-col">
-                    <nav className="space-y-4">
-                        <Link to="/" className="block hover:text-blue-300">
-                            Dashboard  
-                        </Link>
-
-                        <Link to="/courses" className="block hover:text-blue-300">
-                            My Courses
-                        </Link>
-
-                        <Link to="/tasks" className="block hover:text-blue-300">
-                            Tasks
-                        </Link>
-
-                         <Link to="/statistics" className="block hover:text-blue-300">
-                            Statistics
-                        </Link>
-                    </nav>
-
-                    <div className="mt-auto pt-8">
-                <button
-                    onClick={() => navigate("/login")}
-                    className="flex items-center gap-3 text-white hover:text-blue-300">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    >
-                <path
-                   strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"
-                />
-                </svg>
-
-                    <span>Kirjaudu ulos</span>
-                </button>
-                </div>
-
-                 </aside>
+             <Sidebar />
 
 
-                {/* Pääsisältö */}
-
-                 <main className="flex-1 p-8">
+                 <main className="flex-1 min-w-0 p-4 md:p-8">
                     <div className="flex justify-between items-start mb-8">
 
-                        {/* Otsikko ja lisää tehtävä -painike */}
+                        
                         <div>
                             <h1 className="text-3xl font-bold mb-2">
                                 Tehtävät 
@@ -407,22 +371,39 @@ function getPriorityLabel(priority: string) {
                     )}
 
                     {/* Tehtävien suodattimet */}
-                    <div className="flex gap-2 mb-6">
+                    <div className="flex flex-wrap gap-2 mb-6">
+
                         <button
+                        type="button"
                         onClick={() => setFilter("all")}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+                        className={`px-4 py-2 rounded-lg transition colors ${
+                                 filter === "all"
+                            ? "bg-blue-600 text-white"
+                            : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                                }`} 
+                                >
                             Kaikki 
                         </button>
 
                          <button
                          onClick={() => setFilter("pending")}
-                         className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+                         className={`px-4 py-2 rounded-lg transition-colors ${
+                            filter === "pending"
+                            ? "bg-blue-600 text-white"
+                            : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                         }`}
+                         >
                             Keskeneräiset
                         </button>
 
                          <button 
                          onClick={() => setFilter("completed")}
-                         className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+                         className={`px-4 py-2 rounded-lg transition-colors ${
+                            filter === "completed"
+                            ? "bg-blue-600 text-white"
+                            : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                         }`}
+                         >
                             Valmiit 
                         </button>
                     </div>
@@ -435,10 +416,12 @@ function getPriorityLabel(priority: string) {
 
                                 <input type="checkbox" checked={task.status === "completed"} 
                                     onChange={() => toggleTaskStatus(task)}
+                                    aria-label={`Merkitse tehtävä ${task.title} Valmiiksi`}
+                                    className="mt-1 h-5 w-5 shrink-0 cursor-pointer"
                                 />
-                            </div>
+                           
 
-                            <div>
+                            <div className="flex-1 min-w-0">
 
                             {editingTaskId === task.id ? (
                                <>
@@ -455,7 +438,7 @@ function getPriorityLabel(priority: string) {
                                     className="border p-2 rounded w-full mb-2"/>
                                     
                                 <select
-                                    value={editingDueDate}
+                                    value={editingPriority}
                                     onChange={(e) => setEditingPriority(e.target.value)}
                                     className="border p-2 rounded w-full mb-2">
                                         
@@ -478,14 +461,21 @@ function getPriorityLabel(priority: string) {
                                 }
                             </p>
 
+                            {editingTaskId !== task.id && (
                             <p className="text-sm text-slate-500">
-                                Deadline: {task.due_date?? "-"}
+                                Palautuspäivä: {task.due_date
+                                    ? new Date(`${task.due_date.slice(0, 10)}T00:00:00`)
+                                        .toLocaleDateString("fi-FI")
+                                        : "Ei määritelty"}
                             </p>
+                            )}
 
-                            <span className={`inline-bloxk px-3 py-1 rounded-full text-sm font-medium
+                            {editingTaskId !== task.id && (
+                            <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium
                                             ${getPriorityStyle(task.priority ?? "low")}`}>
                                 {getPriorityLabel(task.priority ?? "low")}
                             </span>
+                            )}
 
                             {editingTaskId === task.id ? (
                                 <>
@@ -524,6 +514,7 @@ function getPriorityLabel(priority: string) {
                                         </>
                             )}
                             </div>
+                        </div>
                         </div>
                     ))}  
                 </main>
