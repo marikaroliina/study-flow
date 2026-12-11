@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import studyBG from '../assets/study-bg.png'
-import { Link } from "react-router-dom";
-import { useLocation } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
 
 function Login() {
   const { login } = useAuth()
@@ -38,7 +37,7 @@ function Login() {
 
     <div className="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row w-full max-w-5xl min-h-[650px]">
 
-      {/* Left side */}
+      {/* Brändäys ja taustakuva */}
       <div
         className="w-full md:w-2/5 flex flex-col justify-center p-10 text-white bg-cover bg-center min-h-[250px] md:min-h-full"
         style={{
@@ -58,7 +57,7 @@ function Login() {
         </p>
       </div>
 
-      {/* Right side */}
+      {/* Kirjautumislomake */}
       <div className="w-full md:w-3/5 p-8 md:p-10">
 
         <h2 className="text-3xl font-bold mb-6">
@@ -113,20 +112,7 @@ function Login() {
             />
           </div>
 
-          <div className="flex justify-between items-center text-sm">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" className="w-5 h-5" />
-              Muista minut
-            </label>
-
-            <a
-              href="#"
-              className="text-blue-600 hover:underline"
-            >
-              Unohtuiko salasana?
-            </a>
-          </div>
-
+          
           <button
             type="submit"
             disabled={loading}

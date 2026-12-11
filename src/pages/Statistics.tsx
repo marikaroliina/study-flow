@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import Sidebar from "../components/sidebar";
 import { useState, useEffect } from "react";
 
 type DashboardStats = {
@@ -27,10 +27,15 @@ type StudySession = {
 };
 
 export default function Statistics() {
-    const navigate = useNavigate();
+    
     const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+    const [dashboardError, setDashboardError] = useState(false);
+
     const [weeklyStats, setWeeklyStats] = useState<WeeklyStats | null>(null);
+    const [weeklyError, setWeeklyError] = useState(false);
+
     const [sessionHistory, setSessionHistory] = useState<StudySession[]>([]);
+    const [historyError, setHistoryError] = useState(false);
 
 
 async function fetchDashboardStats() {
@@ -48,12 +53,12 @@ async function fetchDashboardStats() {
 
         const data: DashboardStats = await response.json();
 
-        console.log("Dashboard statistics:", data);
 
         setDashboardStats(data);
 
     }   catch (error) {
         console.error("Error fetching dashboard statistics:", error);
+        setDashboardError(true);
     }
 }
 
@@ -78,6 +83,7 @@ async function fetchWeeklyStats() {
 
     }   catch (error) {
         console.error("Error fetching weekly statistics:", error);
+        setWeeklyError(true);
     }
 }
 
@@ -96,12 +102,12 @@ async function fetchSessionHistory () {
 
         const data: StudySession[] = await response.json();
 
-        console.log("Session history:", data);
 
         setSessionHistory(data);
 
     }   catch(error) {
         console.error("Error fetching session history", error);
+        setHistoryError(true);
     }
 }
 
@@ -129,45 +135,13 @@ const averageSessionDuration = completedSessions > 0
 
     return (
         <div className="min-h-screen bg-slate-100">
-            <div className="flex">
+            <div className="flex flex-col md:flex-row min-h-screen">
 
-                {/* Sivupalkki */}
-                <aside className="w-64 min-h-screen bg-gradient-to-b from-indigo-950 to-blue-950 text-white p-6 flex flex-col">
-                    <nav className="space-y-4">
-                        <Link to="/" className="block hover:text-blue-300">Dashboard</Link>
-                        <Link to="/courses" className="block hover:text-blue-300">My Courses</Link>
-                        <Link to="/tasks" className="block hover:text-blue-300">My Tasks</Link>
-                        <Link to="/study-timer" className="block hover:text-blue-300">Study Timer</Link>
-                        <Link to="/statistics" className="block hover:text-blue-300">Statistics</Link>
-                    </nav>
-
-                    <div className="mt-auto pt-8">
-                        <button
-                            onClick={() => navigate("/login")}
-                            className="flex items-center gap-3 text-white hover:text-blue-300">
-
-                                 <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    >
-                <path
-                   strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"
-                />
-                </svg>
-                    <span>Kirjaudu ulos</span>
-                    </button>
-                    </div>
-                </aside>
+                <Sidebar />
 
                 {/* Pääsisältö */}
-                <main className="flex-1 p-8">
-                    <h1 className="text-3xl font-bold mb-2">Statistics</h1>
+                <main className="flex-1 min-w-0 p-4 md:p-8">
+                    <h1 className="text-3xl font-bold mb-2">Tilastot</h1>
 
                     <p className="text-slate-600">
                         Seuraa opiskelusi edistymistä ja tilastoja.
@@ -176,7 +150,7 @@ const averageSessionDuration = completedSessions > 0
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
                     
                     <div className="bg-white rounded-xl shadow-sm p-6">
-                        <h2 className="text-slate-500 text-sm">Total courses</h2>
+                        <h2 className="text-slate-500 text-sm">Kurssien määrä</h2>
 
                         <p className="text-3xl font-bold mt-2">
                             {dashboardStats?.totalCourses ?? "-"}
@@ -184,7 +158,7 @@ const averageSessionDuration = completedSessions > 0
                     </div>
 
                     <div className="bg-white rounded-xl shadow-sm p-6">
-                        <h2 className="text-slate-500 text-sm">Total tasks</h2>
+                        <h2 className="text-slate-500 text-sm">Tehtävien määrä</h2>
 
                         <p className="text-3xl font-bold mt-2">
                             {dashboardStats?.totalTasks?? "-"}
@@ -192,7 +166,7 @@ const averageSessionDuration = completedSessions > 0
                     </div>
 
                     <div className="bg-white rounded-xl shadow-sm p-6">
-                        <h2 className="text-slate-500 text-sm">Completed tasks</h2>
+                        <h2 className="text-slate-500 text-sm">Valmiit tehtävät</h2>
 
                         <p className="text-3xl font-bold mt-2">
                             {dashboardStats?.completedTasks?? "-"}
@@ -200,7 +174,7 @@ const averageSessionDuration = completedSessions > 0
                     </div>
 
                     <div className="bg-white rounded-xl shadow-sm p-6">
-                        <h2 className="text-slate-500 text-sm">Study Hours this week</h2>
+                        <h2 className="text-slate-500 text-sm">Opiskelutunteja tällä viikolla</h2>
 
                         <p className="text-3xl font-bold mt-2">
                             {weeklyStats?.totalHours ?? "-"} h
@@ -212,9 +186,14 @@ const averageSessionDuration = completedSessions > 0
                     {/* Viikottainen opiskelu aktiivisuus */}
 
                     <div className="bg-white rounded-xl shadow-sm p-6 mt-8">
-                        <h2 className="text-xl font-semibold mb-4">Weekly study activity</h2>
+                        <h2 className="text-xl font-semibold mb-4">Viikoittainen opiskeluaktiivisuus</h2>
                             
                         <p className="text-slate-500 mb-4">Opiskeluaika viikon jokaiselta päivältä</p>
+                        {weeklyError && (
+                            <p role="alert" className="text-red-600 mb-4">
+                                Viikkotilastojen lataaminen epäonnistui.
+                            </p>
+                        )}
                             
                         <div className="border-t pt-4">
                             {weeklyStats?.dailyStats.map((day) => {
@@ -247,24 +226,31 @@ const averageSessionDuration = completedSessions > 0
                     {/* Task progress */}
 
                 <div className="bg-white rounded-xl shadow-sm p-6 mt-8">
-                    <h2 className="text-xl font-semibold mb-4"> Task progress</h2>
+                    <h2 className="text-xl font-semibold mb-4"> Tehtävien edistyminen</h2>
 
                     <p className="text-slate-500 mb-5"> Seuraa tehtäviesi valmistumista.</p>
+                    {dashboardError && (
+                        <div 
+                            role="alert"
+                            className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+                                Tilastojen lataaminen epäonnistui. Yritä päivittää sivu.
+                                </div>
+                    )}
 
                     <div className="border-t pt-4">
                         
                         <div className="flex justify-between mb-2">
-                            <span>Completed tasks</span>
+                            <span>Valmiit tehtävät</span>
                             <span>{dashboardStats?.completedTasks ?? 0}</span>
                         </div>
 
                         <div className="flex justify-between mb-2">
-                            <span>Pending tasks</span>
+                            <span>Keskeneräiset tehtävät</span>
                             <span>{dashboardStats?.pendingTasks ?? 0}</span>
                         </div>
 
                         <div className="flex justify-between mb-2">
-                            <span>Progress</span>
+                            <span>Edistyminen</span>
                             <span>{dashboardStats?.progress ?? 0}%</span>
                         </div>
 
@@ -282,31 +268,41 @@ const averageSessionDuration = completedSessions > 0
 
                 {/* Study session summary */}
                 <div className="bg-white rounded-xl shadow-sm p-6 mt-8">
-                    <h2 className="text-xl font-semibold mb4">Study session summary</h2>
+                    <h2 className="text-xl font-semibold mb-4">Opiskelusessioiden yhteenveto</h2>
 
                     <p className="text-slate-500 mb-4">Yhteenveto kaikista opiskelusessioistasi</p>
+                    
+                    {historyError ? (
+                        <p role="alert" className="text-red-600 mb-4">
+                            Opiskeluhistorian lataaminen epäonnistui.
+                        </p>
+                    ) : (
+                        <div className="border-t pt-4">
+                            {/* Opiskelusessioiden yhteenveto tulee tähän */}
+                        </div>
+                    )}
 
                     <div className="border-t pt-4">
 
                         <div className="flex justify-between mb-3">
-                            <span>Total sessions</span>
+                            <span>Opiskelusessiot</span>
                             <span>{totalSessions}</span>
                         </div>
 
                         <div className="flex justify-between mb-3">
-                            <span>Completed sessions</span>
+                            <span>Suoritetut sessiot</span>
                             <span>{completedSessions}</span>
                         </div>
 
                         <div className="flex justify-between mb-3">
-                            <span>Total study time</span>
+                            <span>Opiskeluaika</span>
                             <span>{Math.floor(totalStudyMinutes / 60)} h{" "}
                                 {totalStudyMinutes % 60} min
                             </span>
                         </div>
 
                         <div className="flex justify-between">
-                            <span>Average session duration</span>
+                            <span>Opiskelusession keskimääräinen kesto </span>
                             <span>{averageSessionDuration} min</span>
                         </div>
 
